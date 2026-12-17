@@ -60,3 +60,44 @@ Builder: Claude Code (Opus 5.5). Reviewer and decision-maker: King. Dates and ti
 - **Went wrong and fixed:**
   - The first live run crashed: the code imported `httpx`, but this version of the Gemini library uses `httpx2`. The tests had missed it because they replaced the whole Gemini function. New tests replace only the library's client.
   - Both Gemini models were overloaded (503) while recording the samples. Added a third retry round to the app, and made the recording script resume.
+
+### 5. 2026-12-17, ~16:00: two more checks, then publish
+
+<details><summary>Prompt (word for word)</summary>
+
+> Before pushing anything, finish these steps in order. Work only in C:\Users\user\projects\invoice-checker. Do not touch collab-docs.
+>
+> 1. MISSING CHECKS
+> I asked for two more checks and I don't see them in your last report:
+> - Currency: extract the currency from both the invoice and the contract/PO, and send it to review if they don't match (e.g. EUR invoice against a USD contract).
+> - Payment terms: compare the invoice payment terms with the contract terms, and send it to review if they differ (e.g. Net 15 on the invoice vs Net 30 in the contract).
+> For each one, add a sample document pair, tests, and include it in the eval. Re-run the live eval with Gemini and update the saved sample results. Update the README (features, checks list, and remove these two from the limits section).
+>
+> 2. UPLOAD NOTE
+> If it's not already there, add a short note on the upload screen: "Use sample or dummy documents only. Free-tier AI processing."
+>
+> 3. SECRET CHECK (before anything goes public)
+> Scan the full git history, every commit and not just the current files, for the Gemini key or any other secret. Confirm .env was never committed. Show me the commands you ran and their output.
+>
+> 4. FINAL CHECK
+> Run all automated tests and browser checks again and confirm they pass.
+>
+> 5. REPORT
+> Tell me:
+> - the live eval results (checks correct, problems caught, false alarms, fields read correctly), including anything Gemini got wrong
+> - the secret scan result
+> - the test results
+>
+> 6. PUSH (only if steps 1–4 are all clean)
+> Create the public GitHub repo rolecksking/invoice-checker and push. Add a short description and these topics: python, streamlit, llm, gemini, document-processing, automation.
+>
+> 7. DEPLOY STEPS
+> Give me the exact steps to deploy on share.streamlit.io: which repo, branch and file to pick, the Python version if it matters, and the exact format for pasting GEMINI_API_KEY into the app's secrets. Make sure requirements.txt has everything Streamlit Cloud needs.
+>
+> Keep updating docs/PROMPT_LOG.md (my prompts, spelling fixes only) and docs/DECISIONS.md.
+</details>
+
+- **Did:** added the currency and payment terms checks, each with a sample pair and tests; added the upload note; re-ran the live eval and saved its results as the app's samples; tested on Python 3.12 (Streamlit Cloud's default) as well as 3.14; scanned the git history for secrets before publishing.
+- **Note:** the two checks had been listed as known gaps in the README. This was the first prompt in this log to ask for them.
+- **Live eval:** 54/54 checks correct, 5/5 planted problems caught, 0 false alarms, 166/166 fields read correctly. Gemini was busy for most of the run, and one sample needed a second attempt.
+- **King's decisions:** the two checks; the upload note wording; publish only after a clean secret scan and tests; the repo name and topics.

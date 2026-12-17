@@ -17,6 +17,10 @@
       "confidence": 1.0,
       "value": "2026-03-22"
     },
+    "currency": {
+      "confidence": 1.0,
+      "value": "GBP"
+    },
     "line_items": [
       {
         "description": {
@@ -76,6 +80,10 @@
     "vendor": {
       "confidence": 1.0,
       "value": "Harbour Freight Logistics Ltd"
+    },
+    "currency": {
+      "confidence": 1.0,
+      "value": "GBP"
     },
     "rates": [
       {

@@ -1,6 +1,6 @@
-"""The four sample document pairs, their correct answers, and saved extractions.
+"""The sample document pairs, their correct answers, and saved extractions.
 
-A saved extraction is either a real model run (scripts/save_samples.py) or, if none has been
+A saved extraction is either a real model run (scripts/eval.py --live --save) or, if none has been
 recorded, the hand-written correct answers. `source` always says which, and the app shows it.
 """
 
@@ -38,6 +38,12 @@ class Sample:
             Contract.model_validate(_with_confidence(self.expected_contract)),
             HAND_WRITTEN,
         )
+
+
+def save_extraction(sample: Sample, inv: Invoice, con: Contract, source: str) -> None:
+    data = {"source": source, "invoice": inv.model_dump(), "contract": con.model_dump()}
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    (ROOT / sample.key / "extraction.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 def _with_confidence(data: dict) -> dict:

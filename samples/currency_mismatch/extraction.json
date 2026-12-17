@@ -1,0 +1,123 @@
+{
+  "source": "gemini-2.5-flash + gemini-3.5-flash-lite, saved 2026-12-17",
+  "invoice": {
+    "vendor": {
+      "confidence": 1.0,
+      "value": "Alder Print Studio Ltd"
+    },
+    "invoice_number": {
+      "confidence": 1.0,
+      "value": "APS-0914"
+    },
+    "invoice_date": {
+      "confidence": 1.0,
+      "value": "2026-06-09"
+    },
+    "due_date": {
+      "confidence": 1.0,
+      "value": "2026-07-09"
+    },
+    "currency": {
+      "confidence": 1.0,
+      "value": "EUR"
+    },
+    "line_items": [
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Brochure printing (pack)"
+        },
+        "quantity": {
+          "confidence": 1.0,
+          "value": 25.0
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 42.0
+        },
+        "amount": {
+          "confidence": 1.0,
+          "value": 1050.0
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Banner design"
+        },
+        "quantity": {
+          "confidence": 1.0,
+          "value": 3.0
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 160.0
+        },
+        "amount": {
+          "confidence": 1.0,
+          "value": 480.0
+        }
+      }
+    ],
+    "subtotal": {
+      "confidence": 1.0,
+      "value": 1530.0
+    },
+    "tax": {
+      "confidence": 1.0,
+      "value": 153.0
+    },
+    "total": {
+      "confidence": 1.0,
+      "value": 1683.0
+    },
+    "payment_terms": {
+      "confidence": 1.0,
+      "value": "Net 30"
+    }
+  },
+  "contract": {
+    "vendor": {
+      "confidence": 1.0,
+      "value": "Alder Print Studio Ltd"
+    },
+    "currency": {
+      "confidence": 1.0,
+      "value": "USD"
+    },
+    "rates": [
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Brochure printing (pack)"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 42.0
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Banner design"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 160.0
+        }
+      }
+    ],
+    "payment_terms": {
+      "confidence": 1.0,
+      "value": "Net 30"
+    },
+    "valid_from": {
+      "confidence": 1.0,
+      "value": "2026-01-15"
+    },
+    "valid_to": {
+      "confidence": 1.0,
+      "value": "2027-01-14"
+    }
+  }
+}

@@ -28,10 +28,14 @@ def test_clean_sample_is_approved(app):
     assert not app.exception and "All checks passed" in text(app)
 
 
-@pytest.mark.parametrize("key,reason", [("math_error", "460"), ("rate_above_contract", "above the agreed rate"), ("duplicate", "already recorded")])
+@pytest.mark.parametrize("key,reason", [("math_error", "460"), ("rate_above_contract", "above the agreed rate"), ("duplicate", "already recorded"), ("currency_mismatch", "in EUR, but the contract is in USD"), ("terms_mismatch", "“Net 15”, but the contract says “Net 30”")])
 def test_problem_samples_need_review_with_a_reason(app, key, reason):
     app.button(key=f"run-{key}").click().run()
     assert not app.exception and "Needs review" in text(app) and reason in text(app)
+
+
+def test_upload_note_is_shown(app):
+    assert "Use sample or dummy documents only. Free-tier AI processing." in text(app)
 
 
 def test_samples_come_from_a_real_model_run(app):

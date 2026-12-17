@@ -17,6 +17,10 @@
       "confidence": 1.0,
       "value": "2026-04-11"
     },
+    "currency": {
+      "confidence": 1.0,
+      "value": "USD"
+    },
     "line_items": [
       {
         "description": {
@@ -95,6 +99,10 @@
       "confidence": 1.0,
       "value": "Brightway Office Supplies Limited"
     },
+    "currency": {
+      "confidence": 1.0,
+      "value": "USD"
+    },
     "rates": [
       {
         "description": {
@@ -139,7 +147,7 @@
     ],
     "payment_terms": {
       "confidence": 1.0,
-      "value": "Net 30"
+      "value": "30 days"
     },
     "valid_from": {
       "confidence": 1.0,

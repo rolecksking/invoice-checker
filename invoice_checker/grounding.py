@@ -10,7 +10,7 @@ from datetime import date
 from decimal import Decimal
 from typing import TypeVar
 
-from .schema import DateField, NumberField, Strict, iter_fields
+from .schema import CurrencyField, DateField, NumberField, Strict, iter_fields
 from .validation import normalise
 
 NOT_FOUND = 0.3
@@ -50,6 +50,26 @@ def dates_in(text: str) -> tuple[set[date], set[date]]:
     return clear - {None}, unclear
 
 
+_CODES = re.compile(r"(?<![A-Za-z])(USD|EUR|GBP|NGN|CAD|AUD|NZD|CHF|JPY|CNY|INR|ZAR|KES|GHS|SEK|NOK|DKK|PLN|AED|SGD|HKD|BRL|MXN)(?![A-Za-z])")
+_SYMBOLS = {"€": "EUR", "£": "GBP", "₦": "NGN", "₹": "INR"}
+_PREFIXED = {"US$": "USD", "CA$": "CAD", "C$": "CAD", "AU$": "AUD", "A$": "AUD", "NZ$": "NZD", "HK$": "HKD", "S$": "SGD"}
+_SHARED = {"$": {"USD", "CAD", "AUD", "NZD", "SGD", "HKD", "MXN"}, "¥": {"JPY", "CNY"}}
+
+
+def currency_limit(value: str, text: str) -> float:
+    """Full confidence only if the document shows this currency, and no other."""
+    value = value.strip().upper()
+    shown = set(_CODES.findall(text)) | {code for symbol, code in _SYMBOLS.items() if symbol in text}
+    shown |= {_PREFIXED[p] for p in re.findall(r"(?<![A-Z])(?:US|CA|AU|NZ|HK|C|A|S)\$", text)}
+    if value in shown:
+        return 1.0 if len(shown) == 1 else AMBIGUOUS
+    if not shown and any(symbol in text and value in codes for symbol, codes in _SHARED.items()):
+        return AMBIGUOUS  # a bare "$" doesn't say whose dollars
+    if not shown and re.fullmatch(r"[A-Z]{3}", value) and re.search(rf"(?<![A-Za-z]){value}(?![A-Za-z])", text):
+        return 1.0  # a less common code, printed in full
+    return NOT_FOUND
+
+
 def contains_text(value: str, text: str) -> bool:
     key = normalise(value)
     return bool(key) and f" {key} " in f" {normalise(text)} "
@@ -71,6 +91,8 @@ def ground(model: M, text: str) -> M:
             limit = 1.0 if day in clear else AMBIGUOUS if day in unclear else NOT_FOUND
         elif isinstance(field, NumberField):
             limit = 1.0 if Decimal(str(field.value)) in numbers else NOT_FOUND
+        elif isinstance(field, CurrencyField):
+            limit = currency_limit(field.value, text)
         else:
             limit = 1.0 if contains_text(field.value, text) else NOT_FOUND
         field.confidence = min(field.confidence, limit)

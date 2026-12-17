@@ -32,6 +32,10 @@ class DateField(_Extracted):
             return None
 
 
+class CurrencyField(_Extracted):
+    value: str | None = Field(description="Three-letter code such as USD, or null if no currency is shown")
+
+
 class LineItem(Strict):
     description: TextField
     quantity: NumberField
@@ -44,6 +48,7 @@ class Invoice(Strict):
     invoice_number: TextField
     invoice_date: DateField
     due_date: DateField
+    currency: CurrencyField
     line_items: list[LineItem]
     subtotal: NumberField
     tax: NumberField
@@ -58,13 +63,14 @@ class Rate(Strict):
 
 class Contract(Strict):
     vendor: TextField
+    currency: CurrencyField
     rates: list[Rate]
     payment_terms: TextField
     valid_from: DateField
     valid_to: DateField
 
 
-AnyField = TextField | NumberField | DateField
+AnyField = TextField | NumberField | DateField | CurrencyField
 
 
 def iter_fields(model: BaseModel, prefix: str = "") -> Iterator[tuple[str, AnyField]]:

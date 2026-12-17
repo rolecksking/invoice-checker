@@ -22,6 +22,8 @@ CHECK_LABELS = {
     "totals": "Totals match",
     "contract_rates": "Unit prices match contract rates",
     "vendor": "Vendor matches",
+    "currency": "Currency matches the contract",
+    "payment_terms": "Payment terms match the contract",
     "contract_dates": "Invoice date is inside contract dates",
     "duplicate": "Invoice number not seen before",
     "confidence": "All fields read with confidence",
@@ -143,6 +145,40 @@ def check_vendor(inv: Invoice, contract: Contract) -> Check:
     return Check("vendor", True, f"Both documents name {a}.")
 
 
+def check_currency(inv: Invoice, contract: Contract) -> Check:
+    a, b = ((m.currency.value or "").strip().upper() for m in (inv, contract))
+    if not a or not b:
+        return Check("currency", False, "The currency is missing from the invoice or the contract.")
+    if a != b:
+        return Check("currency", False, f"The invoice is in {a}, but the contract is in {b}.")
+    return Check("currency", True, f"Both documents use {a}.")
+
+
+_PLAIN_DAYS = re.compile(
+    r"(?:net (\d+)(?: days)?"
+    r"|(?:(?:payment|payable|due|is) )*(?:(?:within|in) )?(\d+) days(?: net)?(?: (?:from|of|after) (?:the )?(?:invoice date|date of (?:the )?invoice))?)"
+)
+
+
+def terms_key(terms: str | None) -> str:
+    """'Net 30', '30 days' and 'due within 30 days of invoice date' are the same.
+
+    Anything with more to it ('2/10 net 30', '30 days end of month') only matches the same words.
+    """
+    text = normalise(terms)
+    days = _PLAIN_DAYS.fullmatch(text)
+    return f"net {int(days[1] or days[2])}" if days else text
+
+
+def check_payment_terms(inv: Invoice, contract: Contract) -> Check:
+    a, b = inv.payment_terms.value, contract.payment_terms.value
+    if not terms_key(a) or not terms_key(b):
+        return Check("payment_terms", False, "The payment terms are missing from the invoice or the contract.")
+    if terms_key(a) != terms_key(b):
+        return Check("payment_terms", False, f"The invoice says “{a}”, but the contract says “{b}”.")
+    return Check("payment_terms", True, f"Both documents say {a}." if a == b else f"“{a}” and “{b}” mean the same.")
+
+
 def check_contract_dates(inv: Invoice, contract: Contract) -> Check:
     day, start, end = inv.invoice_date.as_date(), contract.valid_from.as_date(), contract.valid_to.as_date()
     if not (day and start and end):
@@ -182,6 +218,8 @@ def validate(inv: Invoice, contract: Contract, seen_on: str | None = None) -> Re
         check_totals(inv),
         check_contract_rates(inv, contract),
         check_vendor(inv, contract),
+        check_currency(inv, contract),
+        check_payment_terms(inv, contract),
         check_contract_dates(inv, contract),
         check_duplicate(inv, seen_on),
         check_confidence(inv, contract),

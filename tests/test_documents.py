@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from invoice_checker.grounding import contains_text, dates_in, ground, numbers_in
+from invoice_checker.grounding import contains_text, currency_limit, dates_in, ground, numbers_in
 from invoice_checker.pdf import MAX_BYTES, PdfError, read_pdf
 from invoice_checker.samples import load_samples
 from invoice_checker.schema import iter_fields
@@ -44,6 +44,16 @@ def test_dates():
     clear, unclear = dates_in("2026-03-12, 3rd April 2026, May 5, 2026, 25/12/2026, 03/04/2027")
     assert clear == {date(2026, 3, 12), date(2026, 4, 3), date(2026, 5, 5), date(2026, 12, 25)}
     assert unclear == {date(2027, 3, 4), date(2027, 4, 3)}
+
+
+@pytest.mark.parametrize("value,text,limit", [
+    ("USD", "Total USD 5", 1.0), ("USD", "USD5.00", 1.0), ("EUR", "Total €5", 1.0), ("CAD", "C$5", 1.0), ("CZK", "Total 5 CZK", 1.0),
+    ("USD", "Total $5", 0.5),  # whose dollars?
+    ("USD", "Total USD 5 (EUR 4)", 0.5),  # two currencies
+    ("USD", "Total €5", 0.3), ("CAD", "US$5", 0.3), ("USD", "Total 5", 0.3), ("CAD", "cadence, CADET", 0.3),
+])
+def test_currency_must_be_shown_in_the_document(value, text, limit):
+    assert currency_limit(value, text) == limit
 
 
 def test_text_matches_whole_words_only():

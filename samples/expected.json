@@ -8,6 +8,7 @@
       "invoice_number": "BOS-2041",
       "invoice_date": "2026-03-12",
       "due_date": "2026-04-11",
+      "currency": "USD",
       "line_items": [
         {
           "description": "Ergonomic desk chair",
@@ -35,6 +36,7 @@
     },
     "contract": {
       "vendor": "Brightway Office Supplies Limited",
+      "currency": "USD",
       "rates": [
         {
           "description": "Ergonomic desk chair",
@@ -53,7 +55,7 @@
           "unit_price": 210.0
         }
       ],
-      "payment_terms": "Net 30",
+      "payment_terms": "30 days",
       "valid_from": "2026-01-01",
       "valid_to": "2026-12-31"
     }
@@ -69,6 +71,7 @@
       "invoice_number": "CCS-0187",
       "invoice_date": "2026-04-30",
       "due_date": "2026-05-14",
+      "currency": "USD",
       "line_items": [
         {
           "description": "Daily office cleaning",
@@ -90,6 +93,7 @@
     },
     "contract": {
       "vendor": "Cedar Cleaning Services Ltd",
+      "currency": "USD",
       "rates": [
         {
           "description": "Daily office cleaning",
@@ -116,6 +120,7 @@
       "invoice_number": "KIT-5520",
       "invoice_date": "2026-05-18",
       "due_date": "2026-07-02",
+      "currency": "USD",
       "line_items": [
         {
           "description": "Senior engineer (hour)",
@@ -137,6 +142,7 @@
     },
     "contract": {
       "vendor": "Kestrel IT Consulting Inc.",
+      "currency": "USD",
       "rates": [
         {
           "description": "Senior engineer (hour)",
@@ -167,6 +173,7 @@
       "invoice_number": "HFL-3302",
       "invoice_date": "2026-02-20",
       "due_date": "2026-03-22",
+      "currency": "GBP",
       "line_items": [
         {
           "description": "Pallet delivery",
@@ -188,6 +195,7 @@
     },
     "contract": {
       "vendor": "Harbour Freight Logistics Ltd",
+      "currency": "GBP",
       "rates": [
         {
           "description": "Pallet delivery",
@@ -201,6 +209,104 @@
       "payment_terms": "Net 30",
       "valid_from": "2025-10-01",
       "valid_to": "2026-09-30"
+    }
+  },
+  "currency_mismatch": {
+    "title": "Wrong currency",
+    "about": "The numbers match, but the invoice is in euros and the contract is in dollars.",
+    "failing_checks": [
+      "currency"
+    ],
+    "invoice": {
+      "vendor": "Alder Print Studio Ltd",
+      "invoice_number": "APS-0914",
+      "invoice_date": "2026-06-09",
+      "due_date": "2026-07-09",
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Brochure printing (pack)",
+          "quantity": 25.0,
+          "unit_price": 42.0,
+          "amount": 1050.0
+        },
+        {
+          "description": "Banner design",
+          "quantity": 3.0,
+          "unit_price": 160.0,
+          "amount": 480.0
+        }
+      ],
+      "subtotal": 1530.0,
+      "tax": 153.0,
+      "total": 1683.0,
+      "payment_terms": "Net 30"
+    },
+    "contract": {
+      "vendor": "Alder Print Studio Ltd",
+      "currency": "USD",
+      "rates": [
+        {
+          "description": "Brochure printing (pack)",
+          "unit_price": 42.0
+        },
+        {
+          "description": "Banner design",
+          "unit_price": 160.0
+        }
+      ],
+      "payment_terms": "Net 30",
+      "valid_from": "2026-01-15",
+      "valid_to": "2027-01-14"
+    }
+  },
+  "terms_mismatch": {
+    "title": "Different payment terms",
+    "about": "The invoice asks for payment in 15 days. The contract allows 30.",
+    "failing_checks": [
+      "payment_terms"
+    ],
+    "invoice": {
+      "vendor": "Juniper Security Systems Inc",
+      "invoice_number": "JSS-7718",
+      "invoice_date": "2026-08-03",
+      "due_date": "2026-08-18",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Alarm monitoring (month)",
+          "quantity": 6.0,
+          "unit_price": 75.0,
+          "amount": 450.0
+        },
+        {
+          "description": "Camera installation",
+          "quantity": 4.0,
+          "unit_price": 220.0,
+          "amount": 880.0
+        }
+      ],
+      "subtotal": 1330.0,
+      "tax": 106.4,
+      "total": 1436.4,
+      "payment_terms": "Net 15"
+    },
+    "contract": {
+      "vendor": "Juniper Security Systems Inc",
+      "currency": "USD",
+      "rates": [
+        {
+          "description": "Alarm monitoring (month)",
+          "unit_price": 75.0
+        },
+        {
+          "description": "Camera installation",
+          "unit_price": 220.0
+        }
+      ],
+      "payment_terms": "Net 30",
+      "valid_from": "2026-03-01",
+      "valid_to": "2027-02-28"
     }
   }
 }

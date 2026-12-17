@@ -4,10 +4,12 @@ import json
 import os
 import re
 import uuid
+from itertools import batched
 from pathlib import Path
 
 import streamlit as st
 from dotenv import load_dotenv
+from pydantic import ValidationError
 
 from invoice_checker.extraction import ExtractionError, extract_pair, has_api_key
 from invoice_checker.pdf import MAX_BYTES, MAX_PAGES, PdfError, read_pdf
@@ -75,7 +77,15 @@ def show_result(item: dict) -> None:
         st.markdown(f"✅ {CHECK_LABELS[check['id']]}")
     with st.expander("Extracted fields and confidence"):
         st.caption(f"Read by: {item['source']}")
-        show_fields(item)
+        try:
+            show_fields(item)
+        except ValidationError:
+            st.caption("This invoice was read by an older version of the app, so its fields can't be shown.")
+
+
+def save(inv: Invoice, con: Contract, source: str, sample: str) -> None:
+    st.session_state["shown"], result = store.check_and_save(workspace, inv, con, source, sample)
+    st.toast(f"**{result.status}.** See the result below the samples.", icon="✅" if result.status == APPROVED else "⚠️")
 
 
 def check_documents(invoice_pdf: bytes, contract_pdf: bytes, sample: str = "") -> None:
@@ -91,7 +101,7 @@ def check_documents(invoice_pdf: bytes, contract_pdf: bytes, sample: str = "") -
     except (PdfError, ExtractionError) as e:
         st.error(str(e))
         return
-    st.session_state["shown"], _ = store.check_and_save(workspace, inv, con, f"{model} (live)", sample)
+    save(inv, con, f"{model} (live)", sample)
 
 
 def show_latest() -> None:
@@ -111,26 +121,29 @@ def page_check() -> None:
     live = has_api_key()
 
     st.subheader("Try a sample")
-    columns = st.columns(len(samples))
-    for column, sample in zip(columns, samples.values()):
-        with column.container(border=True, height="stretch"):
-            st.markdown(f"**{sample.title}**")
-            st.caption(sample.about)
-            if st.button("Run sample", key=f"run-{sample.key}", width="stretch"):
-                inv, con, source = sample.saved()
-                st.session_state["shown"], _ = store.check_and_save(workspace, inv, con, f"saved result: {source}", sample.key)
-            if st.button("Read it live", key=f"live-{sample.key}", width="stretch", disabled=not live, help="Sends the sample PDFs to Gemini now"):
-                st.session_state.pop("shown", None)
-                check_documents(sample.pdf("invoice"), sample.pdf("contract"), sample.key)
-            with st.popover("PDFs", width="stretch"):
+    for row in batched(samples.values(), 3):
+        for column, sample in zip(st.columns(3), row):
+            with column.container(border=True, height="stretch"):
+                st.markdown(f"**{sample.title}**")
+                st.caption(sample.about)
+                with st.container(horizontal=True):
+                    if st.button("Run sample", key=f"run-{sample.key}"):
+                        inv, con, source = sample.saved()
+                        save(inv, con, f"saved result: {source}", sample.key)
+                    if st.button("Run live", key=f"live-{sample.key}", disabled=not live, help="Sends the sample PDFs to Gemini now"):
+                        st.session_state.pop("shown", None)
+                        check_documents(sample.pdf("invoice"), sample.pdf("contract"), sample.key)
+    with st.popover("Download the sample PDFs"):
+        for sample in samples.values():
+            with st.container(horizontal=True):
                 for which in ("invoice", "contract"):
-                    st.download_button(f"Download {which}", sample.pdf(which), f"{sample.key}-{which}.pdf", "application/pdf", key=f"dl-{sample.key}-{which}")
+                    st.download_button(f"{sample.title}: {which}", sample.pdf(which), f"{sample.key}-{which}.pdf", "application/pdf", key=f"dl-{sample.key}-{which}")
     origin = "hand-written field values" if any(s.saved()[2] == HAND_WRITTEN for s in samples.values()) else "field values saved from a real Gemini run"
     st.caption(f"“Run sample” uses {origin}. The checks always run fresh.")
     result_area = st.container()  # filled last, but shown here so the result is next to the button
 
     st.subheader("Check your own")
-    st.info("This is a public demo. Don't upload real or confidential documents: the text is sent to Google Gemini's free tier, which may use it to improve its products.", icon="🔒")
+    st.info("**Use sample or dummy documents only. Free-tier AI processing.** The text is sent to Google Gemini, which may use it to improve its products.", icon="🔒")
     if not live:
         st.caption("Live reading is off because no API key is set. The samples still work.")
     with st.form("upload", border=True):

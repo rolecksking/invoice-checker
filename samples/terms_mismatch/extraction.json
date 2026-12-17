@@ -1,0 +1,123 @@
+{
+  "source": "gemini-2.5-flash + gemini-3.5-flash-lite, saved 2026-12-17",
+  "invoice": {
+    "vendor": {
+      "confidence": 1.0,
+      "value": "Juniper Security Systems Inc"
+    },
+    "invoice_number": {
+      "confidence": 1.0,
+      "value": "JSS-7718"
+    },
+    "invoice_date": {
+      "confidence": 1.0,
+      "value": "2026-08-03"
+    },
+    "due_date": {
+      "confidence": 1.0,
+      "value": "2026-08-18"
+    },
+    "currency": {
+      "confidence": 1.0,
+      "value": "USD"
+    },
+    "line_items": [
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Alarm monitoring (month)"
+        },
+        "quantity": {
+          "confidence": 1.0,
+          "value": 6.0
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 75.0
+        },
+        "amount": {
+          "confidence": 1.0,
+          "value": 450.0
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Camera installation"
+        },
+        "quantity": {
+          "confidence": 1.0,
+          "value": 4.0
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 220.0
+        },
+        "amount": {
+          "confidence": 1.0,
+          "value": 880.0
+        }
+      }
+    ],
+    "subtotal": {
+      "confidence": 1.0,
+      "value": 1330.0
+    },
+    "tax": {
+      "confidence": 1.0,
+      "value": 106.4
+    },
+    "total": {
+      "confidence": 1.0,
+      "value": 1436.4
+    },
+    "payment_terms": {
+      "confidence": 1.0,
+      "value": "Net 15"
+    }
+  },
+  "contract": {
+    "vendor": {
+      "confidence": 1.0,
+      "value": "Juniper Security Systems Inc"
+    },
+    "currency": {
+      "confidence": 1.0,
+      "value": "USD"
+    },
+    "rates": [
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Alarm monitoring (month)"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 75.0
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Camera installation"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 220.0
+        }
+      }
+    ],
+    "payment_terms": {
+      "confidence": 1.0,
+      "value": "Net 30"
+    },
+    "valid_from": {
+      "confidence": 0.8,
+      "value": "2026-03-01"
+    },
+    "valid_to": {
+      "confidence": 0.8,
+      "value": "2027-02-28"
+    }
+  }
+}

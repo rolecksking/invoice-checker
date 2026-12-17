@@ -1,22 +1,29 @@
-"""Runs the four samples and reports how many checks gave the right answer.
+"""Runs the samples and reports how many checks gave the right answer.
 
 python -m scripts.eval          uses the saved extractions (free, no key needed)
 python -m scripts.eval --live   reads the PDFs with Gemini (uses quota)
+python -m scripts.eval --live --save   also keeps what Gemini returned, right or wrong, as the app's saved results
+
+If Gemini is too busy to answer, the sample is tried again. A wrong answer is never retried.
 """
 
 import argparse
 import sys
 import tempfile
+import time
+from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 from invoice_checker.extraction import ExtractionError, extract_pair
 from invoice_checker.pdf import read_pdf
-from invoice_checker.samples import HAND_WRITTEN, load_samples
+from invoice_checker.samples import HAND_WRITTEN, load_samples, save_extraction
 from invoice_checker.schema import iter_fields
 from invoice_checker.store import Store
-from invoice_checker.validation import normalise
+from invoice_checker.validation import CHECK_LABELS, normalise
+
+BUSY_TRIES = 6
 
 
 def same(got, want) -> bool:
@@ -35,10 +42,25 @@ def flat(data: dict, prefix="") -> dict:
     return out
 
 
+def read_live(sample):
+    texts = read_pdf(sample.pdf("invoice")), read_pdf(sample.pdf("contract"))
+    for attempt in range(1, BUSY_TRIES + 1):
+        try:
+            return extract_pair(*texts)
+        except ExtractionError as e:
+            print(f"{sample.title}: try {attempt} failed: {e}", flush=True)
+            if attempt == BUSY_TRIES:
+                raise
+            time.sleep(15 * attempt)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--live", action="store_true", help="call Gemini instead of using saved extractions")
-    live = parser.parse_args().live
+    parser.add_argument("--save", action="store_true", help="with --live: keep the results for the app's samples")
+    args = parser.parse_args()
+    if args.save and not args.live:
+        parser.error("--save needs --live")
     load_dotenv()
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -51,17 +73,17 @@ def main() -> int:
             want = {("invoice", k): v for k, v in flat(sample.expected_invoice).items()}
             want |= {("contract", k): v for k, v in flat(sample.expected_contract).items()}
             try:
-                inv, con, source = (
-                    extract_pair(read_pdf(sample.pdf("invoice")), read_pdf(sample.pdf("contract"))) if live else sample.saved()
-                )
+                inv, con, source = read_live(sample) if args.live else sample.saved()
             except ExtractionError as e:
                 print(f"ERROR {sample.title}: {e}")
                 errors += 1  # counts as every check and field wrong
-                checks_all += 7
+                checks_all += len(CHECK_LABELS)
                 fields_all += len(want)
                 planted += len(sample.failing_checks)
                 continue
             sources.add(source)
+            if args.save:
+                save_extraction(sample, inv, con, f"{source}, saved {date.today()}")
             got = {(doc, k): f.value for doc, m in (("invoice", inv), ("contract", con)) for k, f in iter_fields(m)}
             wrong = [k for k in want.keys() | got.keys() if k not in want or k not in got or not same(got[k], want[k])]
             fields_all += len(want.keys() | got.keys())

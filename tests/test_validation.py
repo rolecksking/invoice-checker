@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from invoice_checker.schema import Invoice
-from invoice_checker.validation import APPROVED, NEEDS_REVIEW, validate
+from invoice_checker.validation import APPROVED, NEEDS_REVIEW, terms_key, validate
 
 from .builders import contract, f, invoice
 
@@ -75,6 +75,33 @@ def test_unreadable_date_fails(day):
     assert "contract_dates" in failed(validate(invoice(invoice_date=day), contract()))
 
 
+def test_currency_mismatch_needs_review_even_if_numbers_match():
+    result = validate(invoice(currency="EUR"), contract(currency="USD"))
+    assert result.status == NEEDS_REVIEW and failed(result) == {"currency"}
+    assert "invoice is in EUR, but the contract is in USD" in result.reasons[0]
+
+
+def test_currency_ignores_case():
+    assert validate(invoice(currency="usd"), contract()).status == APPROVED
+
+
+def test_payment_terms_mismatch_needs_review():
+    result = validate(invoice(payment_terms="Net 15"), contract(payment_terms="Net 30"))
+    assert result.status == NEEDS_REVIEW and failed(result) == {"payment_terms"}
+    assert "“Net 15”, but the contract says “Net 30”" in result.reasons[0]
+
+
+@pytest.mark.parametrize("terms", ["NET 30", "Net 30 days", "30 days", "30 days net", "Due within 30 days", "Payment is due within 30 days of the invoice date."])
+def test_same_payment_terms_in_other_words(terms):
+    assert validate(invoice(payment_terms=terms), contract(payment_terms="Net 30")).status == APPROVED
+
+
+@pytest.mark.parametrize("terms", ["Net 3", "Net 300", "2/10 Net 30", "30 days end of month", "Within 30 days of receipt", "Due on receipt", "Net 30 or Net 60"])
+def test_payment_terms_that_are_not_net_30(terms):
+    assert terms_key(terms) != "net 30"
+    assert failed(validate(invoice(payment_terms=terms), contract(payment_terms="Net 30"))) == {"payment_terms"}
+
+
 def test_duplicate():
     result = validate(invoice(), contract(), seen_on="2026-03-01")
     assert failed(result) == {"duplicate"} and "2026-03-01" in result.reasons[0]
@@ -90,7 +117,7 @@ def test_confidence_at_threshold_passes():
     assert validate(invoice(total=f(621.5, 0.8)), contract()).status == APPROVED
 
 
-@pytest.mark.parametrize("field,check", [("total", "totals"), ("vendor", "vendor"), ("invoice_number", "duplicate"), ("invoice_date", "contract_dates")])
+@pytest.mark.parametrize("field,check", [("total", "totals"), ("vendor", "vendor"), ("currency", "currency"), ("payment_terms", "payment_terms"), ("invoice_number", "duplicate"), ("invoice_date", "contract_dates")])
 def test_missing_data_never_passes(field, check):
     assert {check, "confidence"} <= failed(validate(invoice(**{field: f(None, 0.0)}), contract()))
 
