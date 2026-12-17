@@ -1,0 +1,84 @@
+# Invoice Checker
+
+Upload an invoice and the matching contract or purchase order. AI reads the fields, plain code checks the invoice against the contract, and anything doubtful goes to a person.
+
+> **Status:** the rules, review queue and samples work and are tested. Live reading with Gemini is written and tested with a fake model, but **hasn't been run against the real API yet**. Until it has, the samples use hand-written field values, and the app says so.
+
+## What it does
+
+- Reads vendor, invoice number, dates, line items, subtotal, tax, total and payment terms from the invoice, and vendor, rates, payment terms and validity dates from the contract.
+- Runs seven checks and marks the invoice **Approved** or **Needs review**, with a reason for each failed check.
+- Lets a person approve or reject flagged invoices with a note, and records everything in an audit log.
+- Includes four sample pairs: clean, math error, price above contract, duplicate.
+
+| Check | Fails when |
+|-------|------------|
+| Line math | Quantity × unit price differs from the amount by more than 0.01 |
+| Totals | Lines don't add up to the subtotal, or subtotal + tax isn't the total |
+| Contract rates | A price is above or below the agreed rate, or the item isn't in the contract |
+| Vendor | The names differ ("Limited" and "Ltd" are treated as the same) |
+| Contract dates | The invoice date is outside the contract dates |
+| Duplicate | The same vendor and invoice number was recorded before, even if it was rejected |
+| Confidence | Any field is below 80%, or a required field is missing |
+
+A check that can't be completed because data is missing **fails**. It never passes silently.
+
+## How it works
+
+```
+PDF → text (pdfplumber) → fields (Gemini, strict pydantic schema) → compared with the PDF text
+    → seven checks in code → Approved, or Needs review → person decides → audit log (SQLite)
+```
+
+- **The AI only copies fields.** It never decides whether an invoice is approved.
+- **Confidence isn't just the AI's opinion.** Code looks for each value in the document text. If it isn't there, or a date such as 03/04/2026 could be read two ways, confidence drops and a person looks at it.
+- **The invoice and contract are read in separate calls**, so contract prices can't leak into the invoice.
+
+| File | Job |
+|------|-----|
+| `app.py` | Streamlit pages |
+| `invoice_checker/validation.py` | All checks |
+| `invoice_checker/schema.py` | Strict field definitions |
+| `invoice_checker/extraction.py` | The only file that calls the AI |
+| `invoice_checker/grounding.py` | Compares extracted values with the document text |
+| `invoice_checker/store.py` | Review queue, audit log, usage limits |
+
+## Run it
+
+Built and tested with Python 3.14.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Mac/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+streamlit run app.py
+```
+
+The samples work without a key. To read your own PDFs, copy `.env.example` to `.env` and add a Gemini API key from Google AI Studio.
+
+**Deploying to Streamlit Community Cloud:** choose `app.py` as the main file and add `GEMINI_API_KEY` in the app's secrets.
+
+## Tests and eval
+
+```bash
+pytest                              # rules, storage, extraction with a fake model, interface
+python -m scripts.eval              # four samples using the saved field values
+python -m scripts.eval --live       # reads the sample PDFs with Gemini
+python -m scripts.save_samples      # records a real Gemini run for the app's samples
+```
+
+The eval reports checks answered correctly, planted problems caught, false alarms and fields read correctly. It always prints where the field values came from.
+
+## Limits
+
+- **Demo only: don't upload real invoices.** Text is sent to Gemini's free tier, which may use it to improve Google's products.
+- PDFs need selectable text. Scans aren't supported. Up to 5 MB and 5 pages per file.
+- Currency isn't extracted, so an invoice in euros against a contract in dollars isn't caught.
+- Payment terms are read and shown, but not compared.
+- Item names must match the contract, apart from case and punctuation. "Desk chair" and "Chair, desk" go to review.
+- Discounts, shipping and credit notes aren't handled. An invoice with no tax line goes to review.
+- A document could contain text written to mislead the AI. Wrong values that also appear in the document could still get through.
+- Four short, invented samples show that the app works. They don't measure accuracy on real invoices.
+- There's no sign-in. Each visitor gets a private space through a code in the page address, and anyone with that address can open it. Reviewer names aren't verified.
+- SQLite is a local file. On Streamlit Community Cloud it can be wiped on restart, which clears the queue, the audit log and the usage counts.
+- Live reading is limited to 5 checks per visitor and 40 in total per day by default.
