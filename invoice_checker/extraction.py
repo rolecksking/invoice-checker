@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 # Tried in order. The free tier is often overloaded, so a busy model falls through to the next.
 DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-2.5-flash"
 TIMEOUT_MS = 45_000
+RETRY_WAITS = (2, 6)  # seconds to wait before trying every model again
 
 SYSTEM = """You copy fields out of business documents into JSON.
 - Copy what is printed. Never calculate, correct or guess a value, even if the document's math looks wrong.
@@ -50,7 +51,7 @@ def has_api_key() -> bool:
 
 
 def gemini_generate(system: str, user: str, schema: dict) -> tuple[str, str]:
-    import httpx
+    import httpx2
     from google import genai
     from google.genai import errors, types
 
@@ -58,7 +59,7 @@ def gemini_generate(system: str, user: str, schema: dict) -> tuple[str, str]:
         raise ExtractionError("Live extraction isn't set up: GEMINI_API_KEY is missing.")
     client = genai.Client(api_key=_api_key(), http_options=types.HttpOptions(timeout=TIMEOUT_MS))
     models = [m.strip() for m in os.environ.get("GEMINI_MODELS", DEFAULT_MODELS).split(",") if m.strip()]
-    for attempt in range(2):
+    for wait in (*RETRY_WAITS, None):
         for model in models:
             # Copying fields needs little reasoning, and minimal thinking is much faster.
             thinking = (
@@ -83,10 +84,10 @@ def gemini_generate(system: str, user: str, schema: dict) -> tuple[str, str]:
                 log.warning("Gemini %s failed with status %s", model, e.code)
                 if e.code not in (429, 500, 503, 504):
                     raise ExtractionError("The AI service rejected the request. Check the API key and model names.") from e
-            except httpx.TransportError as e:
+            except httpx2.TransportError as e:
                 log.warning("Gemini %s: %s", model, type(e).__name__)
-        if attempt == 0:
-            time.sleep(2)
+        if wait:
+            time.sleep(wait)
     raise ExtractionError("The AI service is busy or its free quota is used up. Please try again later, or use a saved sample.")
 
 

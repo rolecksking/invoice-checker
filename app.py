@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 
 from invoice_checker.extraction import ExtractionError, extract_pair, has_api_key
 from invoice_checker.pdf import MAX_BYTES, MAX_PAGES, PdfError, read_pdf
-from invoice_checker.samples import load_samples
+from invoice_checker.samples import HAND_WRITTEN, load_samples
 from invoice_checker.schema import Contract, Invoice, iter_fields
 from invoice_checker.store import ReviewError, Store
 from invoice_checker.text import plain
@@ -125,8 +125,8 @@ def page_check() -> None:
             with st.popover("PDFs", width="stretch"):
                 for which in ("invoice", "contract"):
                     st.download_button(f"Download {which}", sample.pdf(which), f"{sample.key}-{which}.pdf", "application/pdf", key=f"dl-{sample.key}-{which}")
-    sources = ", ".join(sorted({s.saved()[2] for s in samples.values()}))
-    st.caption(f"“Run sample” uses saved field values ({sources}). The checks always run fresh.")
+    origin = "hand-written field values" if any(s.saved()[2] == HAND_WRITTEN for s in samples.values()) else "field values saved from a real Gemini run"
+    st.caption(f"“Run sample” uses {origin}. The checks always run fresh.")
     result_area = st.container()  # filled last, but shown here so the result is next to the button
 
     st.subheader("Check your own")

@@ -1,0 +1,115 @@
+{
+  "source": "gemini-2.5-flash + gemini-3.5-flash-lite, saved 2026-12-17",
+  "invoice": {
+    "vendor": {
+      "confidence": 1.0,
+      "value": "Harbour Freight Logistics Ltd"
+    },
+    "invoice_number": {
+      "confidence": 1.0,
+      "value": "HFL-3302"
+    },
+    "invoice_date": {
+      "confidence": 1.0,
+      "value": "2026-02-20"
+    },
+    "due_date": {
+      "confidence": 1.0,
+      "value": "2026-03-22"
+    },
+    "line_items": [
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Pallet delivery"
+        },
+        "quantity": {
+          "confidence": 1.0,
+          "value": 15.0
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 48.0
+        },
+        "amount": {
+          "confidence": 1.0,
+          "value": 720.0
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Warehouse storage (week)"
+        },
+        "quantity": {
+          "confidence": 1.0,
+          "value": 4.0
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 110.0
+        },
+        "amount": {
+          "confidence": 1.0,
+          "value": 440.0
+        }
+      }
+    ],
+    "subtotal": {
+      "confidence": 1.0,
+      "value": 1160.0
+    },
+    "tax": {
+      "confidence": 1.0,
+      "value": 87.0
+    },
+    "total": {
+      "confidence": 1.0,
+      "value": 1247.0
+    },
+    "payment_terms": {
+      "confidence": 1.0,
+      "value": "Net 30"
+    }
+  },
+  "contract": {
+    "vendor": {
+      "confidence": 1.0,
+      "value": "Harbour Freight Logistics Ltd"
+    },
+    "rates": [
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Pallet delivery"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 48.0
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Warehouse storage (week)"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 110.0
+        }
+      }
+    ],
+    "payment_terms": {
+      "confidence": 1.0,
+      "value": "Net 30"
+    },
+    "valid_from": {
+      "confidence": 1.0,
+      "value": "2025-10-01"
+    },
+    "valid_to": {
+      "confidence": 1.0,
+      "value": "2026-09-30"
+    }
+  }
+}

@@ -50,3 +50,13 @@ Builder: Claude Code (Opus 5.5). Reviewer and decision-maker: King. Dates and ti
   - One escaping test and one browser-test selector were wrong. The app was right in both cases.
 - **Not done:** no real Gemini run yet, because there was no API key.
 - **King's decisions:** Gemini instead of Anthropic; the folder path.
+
+### 4. 2026-12-17: live eval
+
+> Key is in .env, run the live eval.
+
+- **Result:** 28/28 checks correct, 3/3 planted problems caught, 0 false alarms, 106/106 fields read correctly.
+- **Did:** ran the live eval, recorded real Gemini results for all four samples in place of the hand-written values, and tested uploads in a browser with the live key.
+- **Went wrong and fixed:**
+  - The first live run crashed: the code imported `httpx`, but this version of the Gemini library uses `httpx2`. The tests had missed it because they replaced the whole Gemini function. New tests replace only the library's client.
+  - Both Gemini models were overloaded (503) while recording the samples. Added a third retry round to the app, and made the recording script resume.

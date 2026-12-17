@@ -2,8 +2,6 @@
 
 Upload an invoice and the matching contract or purchase order. AI reads the fields, plain code checks the invoice against the contract, and anything doubtful goes to a person.
 
-> **Status:** the rules, review queue and samples work and are tested. Live reading with Gemini is written and tested with a fake model, but **hasn't been run against the real API yet**. Until it has, the samples use hand-written field values, and the app says so.
-
 ## What it does
 
 - Reads vendor, invoice number, dates, line items, subtotal, tax, total and payment terms from the invoice, and vendor, rates, payment terms and validity dates from the contract.
@@ -64,8 +62,17 @@ The samples work without a key. To read your own PDFs, copy `.env.example` to `.
 pytest                              # rules, storage, extraction with a fake model, interface
 python -m scripts.eval              # four samples using the saved field values
 python -m scripts.eval --live       # reads the sample PDFs with Gemini
-python -m scripts.save_samples      # records a real Gemini run for the app's samples
+python -m scripts.save_samples      # records a real Gemini run for any sample that has none
 ```
+
+**Live eval, 17 December 2026** (`gemini-3.5-flash-lite` and `gemini-2.5-flash`, one run):
+
+| Measure | Result |
+|---------|--------|
+| Checks correct | 28/28 |
+| Planted problems caught | 3/3 |
+| False alarms | 0 |
+| Fields read correctly | 106/106 |
 
 The eval reports checks answered correctly, planted problems caught, false alarms and fields read correctly. It always prints where the field values came from.
 
@@ -81,4 +88,5 @@ The eval reports checks answered correctly, planted problems caught, false alarm
 - Four short, invented samples show that the app works. They don't measure accuracy on real invoices.
 - There's no sign-in. Each visitor gets a private space through a code in the page address, and anyone with that address can open it. Reviewer names aren't verified.
 - SQLite is a local file. On Streamlit Community Cloud it can be wiped on restart, which clears the queue, the audit log and the usage counts.
+- Gemini's free tier is often overloaded. The app tries two models, three times each, then asks the user to try again later. The samples don't depend on it.
 - Live reading is limited to 5 checks per visitor and 40 in total per day by default.

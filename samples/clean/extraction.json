@@ -1,0 +1,153 @@
+{
+  "source": "gemini-2.5-flash + gemini-3.5-flash-lite, saved 2026-12-17",
+  "invoice": {
+    "vendor": {
+      "confidence": 1.0,
+      "value": "Brightway Office Supplies Ltd"
+    },
+    "invoice_number": {
+      "confidence": 1.0,
+      "value": "BOS-2041"
+    },
+    "invoice_date": {
+      "confidence": 1.0,
+      "value": "2026-03-12"
+    },
+    "due_date": {
+      "confidence": 1.0,
+      "value": "2026-04-11"
+    },
+    "line_items": [
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Ergonomic desk chair"
+        },
+        "quantity": {
+          "confidence": 1.0,
+          "value": 8.0
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 145.0
+        },
+        "amount": {
+          "confidence": 1.0,
+          "value": 1160.0
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "LED desk lamp"
+        },
+        "quantity": {
+          "confidence": 1.0,
+          "value": 12.0
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 32.5
+        },
+        "amount": {
+          "confidence": 1.0,
+          "value": 390.0
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "A4 paper (box)"
+        },
+        "quantity": {
+          "confidence": 1.0,
+          "value": 20.0
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 18.75
+        },
+        "amount": {
+          "confidence": 1.0,
+          "value": 375.0
+        }
+      }
+    ],
+    "subtotal": {
+      "confidence": 1.0,
+      "value": 1925.0
+    },
+    "tax": {
+      "confidence": 1.0,
+      "value": 144.38
+    },
+    "total": {
+      "confidence": 1.0,
+      "value": 2069.38
+    },
+    "payment_terms": {
+      "confidence": 1.0,
+      "value": "Net 30"
+    }
+  },
+  "contract": {
+    "vendor": {
+      "confidence": 1.0,
+      "value": "Brightway Office Supplies Limited"
+    },
+    "rates": [
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Ergonomic desk chair"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 145.0
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "LED desk lamp"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 32.5
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "A4 paper (box)"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 18.75
+        }
+      },
+      {
+        "description": {
+          "confidence": 1.0,
+          "value": "Filing cabinet"
+        },
+        "unit_price": {
+          "confidence": 1.0,
+          "value": 210.0
+        }
+      }
+    ],
+    "payment_terms": {
+      "confidence": 1.0,
+      "value": "Net 30"
+    },
+    "valid_from": {
+      "confidence": 1.0,
+      "value": "2026-01-01"
+    },
+    "valid_to": {
+      "confidence": 1.0,
+      "value": "2026-12-31"
+    }
+  }
+}

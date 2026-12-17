@@ -34,6 +34,10 @@ def test_problem_samples_need_review_with_a_reason(app, key, reason):
     assert not app.exception and "Needs review" in text(app) and reason in text(app)
 
 
+def test_samples_come_from_a_real_model_run(app):
+    assert any("saved from a real Gemini run" in c.value for c in app.caption)
+
+
 def test_live_buttons_are_off_without_a_key(app):
     assert app.button(key="live-clean").disabled
 

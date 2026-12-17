@@ -21,3 +21,4 @@
 | 15 | The database blocks edits and deletes in the audit log | Rely on the app | Protects the log from a bug in the app. Someone with the database file could still get around it |
 | 16 | Daily limits on live checks | None | One visitor shouldn't use up the whole free quota |
 | 17 | Currency isn't extracted and payment terms aren't compared | Add both | Not in the requested fields or checks. Listed under Limits |
+| 18 | Three rounds over two models, waiting 2 s and then 6 s | Two rounds | Both models returned 503 (overloaded) during the first live runs, and two rounds weren't always enough |
